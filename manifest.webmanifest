@@ -1,0 +1,16 @@
+{
+  "name": "乃木坂46 生寫真收藏冊",
+  "short_name": "乃木坂收藏冊",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5eff7",
+  "theme_color": "#6a1b82",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
