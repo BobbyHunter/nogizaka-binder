@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6a1b82">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>乃木坂46 生寫真收藏冊</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday collector's tool: calm, exact, quick to tap
+   IDEA a 生写真 binder: each member is a row of clear pockets, one per shot type, filled ones look like the photo
+   PICTURE the binder itself; pockets draw ヨリ/チュウ/ヒキ/座り as silhouettes, dupes get a pink count, full sets a コンプ stamp
+   COLOUR Nogizaka purple band reaching the edges, white binder sheet, one sharp pink for 可交換; night = deep plum
+   TYPE Zen Kaku Gothic New for titles and member names, Noto Sans TC for UI
+   LAYOUT purple band (title, figures, views) over the sheet; series strip, filters, then gen sections of member cards; phones stack one card per row */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5eff7,#130917);--sheet:light-dark(#ffffff,#1c0f22);--ink:light-dark(#21122a,#f3ebf6);--mut:light-dark(#6e5d77,#ab98b4);
+--line:light-dark(#e5d9ea,#35233d);--line2:light-dark(#cdb9d6,#4a3354);--pocket:light-dark(#faf6fc,#24152b);
+--band:light-dark(#6a1b82,#2c0d38);--band2:light-dark(#57106d,#220a2c);--pur:light-dark(#7a2593,#c98ae0);--pink:#e3007f;--pinkbg:light-dark(#ffe3f1,#4a0f31);--ok:light-dark(#1f7a4c,#6fd6a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;overflow-x:clip}
+.ja,h1,.fig b{font-family:"Zen Kaku Gothic New","Noto Sans TC",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+header{background:var(--band);color:#fff;padding-top:clamp(20px,3vw,36px)}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+h1{margin:0;font-size:clamp(30px,4.6vw,48px);line-height:1.05;letter-spacing:-.02em;font-weight:900;text-wrap:balance}
+.acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.status{font-size:13px;color:#ead6f2;white-space:nowrap}
+.status i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#9fe0b9;margin-right:6px;vertical-align:1px}
+.status.warn i{background:#ffc36b}.status.busy i{background:#fff;animation:blink 1s infinite}
+.btn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);background:var(--sheet);font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--pur)}
+.btn.pri{background:var(--pur);border-color:var(--pur);color:#fff}
+header .btn{background:transparent;border-color:rgba(255,255,255,.45);color:#fff}
+header .btn:hover{background:rgba(255,255,255,.12)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:4px 24px;margin:22px 0 18px}
+.fig b{display:block;font-size:clamp(28px,3.6vw,40px);line-height:1.1;font-weight:900}
+.fig span{font-size:14px;color:#ead6f2}
+.fig.dup b{color:#ff8cc8}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tab{min-height:46px;padding:0 18px;border:0;border-radius:12px 12px 0 0;background:transparent;color:#ead6f2;font-weight:700;white-space:nowrap}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{padding-bottom:64px}
+.picker{padding:18px 0 6px}
+.yrs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.yrs button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid transparent;background:transparent;color:var(--mut);font-weight:700}
+.yrs button:hover{color:var(--ink)}
+.yrs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.yrs button small{font-weight:400;margin-left:4px;opacity:.75}
+.strip{display:flex;flex-wrap:wrap;gap:8px}
+.chip{flex:none;min-height:44px;padding:6px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--sheet);text-align:left;line-height:1.25}
+.chip small{display:block;font-size:13px;color:var(--mut)}
+.chip[aria-pressed=true]{background:var(--pur);border-color:var(--pur);color:#fff}
+.chip[aria-pressed=true] small{color:#f0dcf7}
+.chip.add{border-style:dashed;color:var(--pur);font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0;background:var(--bg)}
+@media(min-width:700px){.bar{position:sticky;top:0;z-index:5}}
+.search{flex:1 1 200px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--sheet);font-size:16px}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:var(--sheet)}
+.seg button{min-height:42px;padding:0 12px;border:0;background:transparent;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--pur);color:#fff}
+.shead{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between;margin:10px 0 4px}
+.shead h2{margin:0;font-size:clamp(22px,2.6vw,28px);line-height:1.15;display:flex;align-items:center;gap:6px}
+.step{width:36px;height:36px;border-radius:50%;border:1px solid var(--line2);background:var(--sheet);font-size:18px;line-height:1;color:var(--ink);flex:none}
+.step:hover:not(:disabled){border-color:var(--pur)}
+.step:disabled{opacity:.3}
+.shead p{margin:0;color:var(--mut);font-size:14px}
+.shead p b{color:var(--ink)}
+.gen{margin-top:22px}
+.gen h3{display:flex;gap:12px;align-items:baseline;margin:0 0 10px;font-size:18px}
+.gen h3 span{font-size:13px;font-weight:400;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,256px),1fr));gap:12px}
+.grid.p5{grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr))}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px}
+.card.hit{box-shadow:0 0 0 3px var(--pink)}
+.ch{display:flex;align-items:center;gap:6px;margin-bottom:10px;min-height:32px}
+.nm{flex:1;font-weight:700;font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+.nm small{font-family:"Noto Sans TC",sans-serif;font-weight:400;font-size:13px;color:var(--mut);margin-left:6px}
+.star{width:36px;height:36px;border:0;background:transparent;border-radius:50%;color:var(--line2);font-size:20px;line-height:1;flex:none}
+.star[aria-pressed=true]{color:var(--pink)}
+.stamp{flex:none;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:13px;color:var(--pink);border:2px solid var(--pink);border-radius:6px;padding:0 6px;transform:rotate(-6deg)}
+.pks{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
+.pk{position:relative;text-align:center}
+.ph{display:block;width:100%;aspect-ratio:3/4;border-radius:8px;border:1.5px dashed var(--line2);background:var(--pocket);padding:0;color:var(--line2);position:relative;overflow:hidden}
+.ph svg{width:100%;height:100%;display:block;opacity:.6}
+.pk.on .ph svg{opacity:1}
+.ph:hover{border-color:var(--pur)}
+.pk.on .ph{border:0;color:rgba(255,255,255,.92);background:linear-gradient(165deg,hsl(var(--h) 62% 52%),hsl(var(--h) 70% 30%));box-shadow:inset 0 0 0 3px rgba(255,255,255,.85),0 1px 0 var(--line2)}
+.pk.pop .ph{animation:pop .28s ease-out}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pk.img .ph{border:0;box-shadow:inset 0 0 0 1px var(--line2)}
+.pk.img.on .ph{box-shadow:0 1px 4px rgba(0,0,0,.28)}
+.pk.img:not(.on) .ph img{opacity:.38;filter:grayscale(1)}
+.up{position:absolute;left:0;right:0;bottom:0;background:rgba(42,15,53,.82);color:#fff;font-size:13px;line-height:1.6;pointer-events:none}
+body.pm .ph{outline:2px dashed var(--pink);outline-offset:2px}
+.pmbtn[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.pmnote{flex-basis:100%;margin:0;font-size:14px;color:var(--pink)}
+.find{font-size:13px;color:var(--pur);white-space:nowrap;padding:6px 4px}
+.drop{position:relative;display:grid;place-items:center;min-height:200px;margin-top:12px;border:2px dashed var(--pink);border-radius:12px;padding:20px;text-align:center;color:var(--mut);font-size:14px}
+.drop.small{min-height:100px}
+.drop.over,.drop:focus-within{background:var(--pinkbg)}
+.drop b{display:block;font-size:20px;color:var(--ink);margin-bottom:4px}
+.dropin{position:absolute;inset:0;border-radius:10px;caret-color:transparent;color:transparent;overflow:hidden;outline:none;cursor:copy}
+.hint{pointer-events:none}
+body.pm .pk.over .ph{outline-style:solid;outline-width:3px}
+#vImg{display:block;width:100%;max-height:68vh;object-fit:contain;background:#0d0510;border-radius:10px}
+.cnt{position:absolute;top:5px;right:5px;min-width:26px;height:24px;padding:0 6px;border-radius:999px;background:var(--pink);color:#fff;font-size:13px;font-weight:700;line-height:24px;pointer-events:none}
+.minus{position:absolute;top:4px;left:4px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.88);color:#4b1d5c;font-size:20px;line-height:30px;padding:0}
+.minus::after{content:"";position:absolute;inset:-7px}
+.pl{display:block;font-size:13px;color:var(--mut);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk.on .pl{color:var(--ink);font-weight:500}
+.price{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--mut)}
+.price input{width:6.5em;min-height:36px;padding:0 10px;border:1px solid var(--line2);border-radius:8px;background:var(--pocket);font-size:16px;text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:26px}
+.empty{background:var(--sheet);border:1px dashed var(--line2);border-radius:14px;padding:28px;text-align:center;color:var(--mut);margin-top:16px}
+.empty p{margin:0 0 14px}
+.scroll{overflow-x:auto;background:var(--sheet);border:1px solid var(--line);border-radius:14px;margin-top:16px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}
+thead th{font-size:13px;font-weight:500;color:var(--mut);vertical-align:bottom;min-width:68px;line-height:1.25}
+th.mn{text-align:left;position:sticky;left:0;background:var(--sheet);z-index:1;min-width:150px;white-space:nowrap}
+td.mn{display:flex;align-items:center;gap:2px}
+tr.gh th{background:var(--pocket);text-align:left;font-size:13px;color:var(--pur);position:sticky;left:0}
+.cell{width:100%;min-width:52px;min-height:36px;border:0;border-radius:8px;background:color-mix(in srgb,var(--pur) calc(var(--a)*1%),transparent);font-variant-numeric:tabular-nums;font-weight:500}
+.cell.c{box-shadow:inset 0 0 0 2px var(--pink)}
+.cell.na{background:transparent;color:var(--line2);cursor:default}
+td.tot{font-weight:700;font-variant-numeric:tabular-nums}
+.sortbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:18px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:16px}
+.panel{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel h2{margin:0;font-size:22px}
+.ph2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.panel>p{margin:0 0 10px;color:var(--mut);font-size:14px}
+.tl h4{margin:14px 0 4px;font-size:14px;color:var(--pur)}
+.tl ul{list-style:none;margin:0;padding:0}
+.tl li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.tl li em{font-style:normal;color:var(--mut);white-space:nowrap;font-size:14px}
+.tag{display:inline-block;font-size:13px;padding:0 8px;border-radius:999px;background:var(--pinkbg);color:var(--pink);font-weight:700;white-space:nowrap}
+select{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line2);background:var(--sheet);font-size:16px}
+dialog{border:0;border-radius:18px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 32px);background:var(--sheet);color:var(--ink)}
+dialog::backdrop{background:rgba(20,6,26,.55)}
+.dl{padding:20px}
+.dl h2{margin:0 0 14px;font-size:22px}
+.fld{display:block;margin-bottom:14px}
+.fld>span{display:block;font-size:14px;font-weight:500;margin-bottom:4px}
+.fld input[type=text],.fld input:not([type]),textarea{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--pocket);font-size:16px}
+textarea{min-height:140px;font-family:ui-monospace,Consolas,monospace;font-size:14px}
+.chk{display:flex;align-items:center;gap:8px;min-height:36px}
+.chk input{width:20px;height:20px;accent-color:var(--pur)}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5em,1fr));gap:0 12px;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.roster h5{grid-column:1/-1;margin:8px 0 0;font-size:13px;color:var(--pur)}
+.roster .g{color:var(--mut);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.dfoot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;padding:14px 20px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--sheet)}
+.danger{color:#c3134f;border-color:#e6a3bb}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);display:flex;gap:14px;align-items:center;background:#2a0f35;color:#fff;border-radius:14px;padding:8px 8px 8px 16px;max-width:calc(100vw - 24px);transition:transform .2s;z-index:20;font-size:15px}
+#toast.show{transform:translate(-50%,0)}
+#toast button{min-height:40px;border:0;border-radius:10px;background:#fff;color:#2a0f35;font-weight:700;padding:0 14px;white-space:nowrap}
+@keyframes pop{0%{transform:scale(.86)}70%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes blink{50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.pk.pop .ph,.status.busy i{animation:none}#toast{transition:none}}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.top .acts{width:100%;justify-content:space-between}.seg{width:100%}.seg button{flex:1}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="p0" viewBox="0 0 60 80"><circle cx="30" cy="34" r="16"/><path d="M4 80c2-18 12-26 26-26s24 8 26 26z"/><path d="M14 34c0-14 7-22 16-22s16 8 16 22c-3-8-9-12-16-12s-13 4-16 12z" opacity=".55"/></symbol>
+ <symbol id="p1" viewBox="0 0 60 80"><circle cx="30" cy="26" r="10"/><path d="M12 80c0-26 7-38 18-38s18 12 18 38z"/><path d="M18 50l-6 24h5l4-16z" opacity=".55"/></symbol>
+ <symbol id="p2" viewBox="0 0 60 80"><circle cx="30" cy="17" r="6"/><path d="M23 50c0-18 3-26 7-26s7 8 7 26l-3 1-1 20h-2l-1-16-1 16h-2l-1-20z"/><path d="M14 74h32" stroke="currentColor" stroke-width="2" opacity=".45"/></symbol>
+ <symbol id="p3" viewBox="0 0 60 80"><circle cx="27" cy="32" r="14"/><path d="M6 80c2-16 10-24 21-24s19 8 21 24z"/><ellipse cx="44" cy="74" rx="13" ry="6" opacity=".55"/></symbol>
+ <symbol id="p4" viewBox="0 0 60 80"><circle cx="24" cy="22" r="6"/><path d="M18 50c0-16 2-22 6-22s6 6 6 22z"/><path d="M18 46h20v6H18zM34 46h5l2 18h-5z"/><path d="M14 54h24v4H14zM16 58h3v14h-3zM34 58h3v14h-3z" opacity=".5"/></symbol>
+</svg>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <h1>乃木坂46 生寫真收藏冊</h1>
+   <div class="acts"><span class="status" id="status"><i></i>載入中…</span><button class="btn" id="dataBtn" type="button">匯入／匯出</button><button class="btn" id="authBtn" type="button" hidden>登出</button></div>
+  </div>
+  <div class="figs" id="figs"></div>
+  <div class="tabs" role="tablist" id="tabs">
+   <button class="tab" role="tab" data-v="binder" type="button">收藏冊</button>
+   <button class="tab" role="tab" data-v="matrix" type="button">成員總覽</button>
+   <button class="tab" role="tab" data-v="trade" type="button">交換清單</button>
+  </div>
+ </div>
+</header>
+<main class="wrap" id="main"></main>
+
+<dialog id="sDlg"><form class="dl" id="sForm" method="dialog">
+ <h2 id="sTitle">新系列</h2>
+ <label class="fld"><span>系列名稱</span><input id="sName" required placeholder="例如 2026 July"></label>
+ <label class="fld"><span>年份（用來分組，名稱裡有年份時可以留空）</span><input id="sYr" type="number" inputmode="numeric" min="2011" max="2099" style="width:9em;min-height:44px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:var(--pocket);font-size:16px"></label>
+ <div class="fld"><span>種類</span>
+  <label class="chk"><input type="radio" name="sp" value="3" id="sp3" checked>ヨリ・チュウ・ヒキ</label>
+  <label class="chk"><input type="radio" name="sp" value="5" id="sp5">再加 座りヨリ・座りヒキ</label>
+ </div>
+ <label class="chk fld"><input type="checkbox" id="sPriced">顯示價格欄</label>
+ <div class="fld"><span>這個系列有哪些成員</span><div class="roster" id="sRoster"></div>
+  <div class="row" style="margin-top:8px"><input id="nmNew" placeholder="新增成員，例如 山田 花子" style="flex:1 1 180px;min-height:44px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:var(--pocket);font-size:16px"><select id="nmGen" aria-label="期別"><option value="3">3期</option><option value="4">4期</option><option value="5">5期</option><option value="6" selected>6期</option><option value="7">7期</option></select><button class="btn" type="button" id="nmAdd">加入</button></div>
+ </div>
+ <div class="dfoot"><button class="btn danger" type="button" id="sDel">刪除系列</button><span class="row"><button class="btn" type="button" id="sCancel">取消</button><button class="btn pri" type="submit">儲存</button></span></div>
+</form></dialog>
+
+<dialog id="dDlg"><div class="dl">
+ <h2>匯入／匯出</h2>
+ <div class="fld"><span>匯出</span><div class="row"><button class="btn" type="button" id="cpTsv">複製目前系列（貼回 Google 試算表）</button><button class="btn" type="button" id="cpJson">複製完整備份 JSON</button></div><p class="note" id="cpNote"></p></div>
+ <label class="fld"><span>匯入：從 Google 試算表複製整個分頁（含標題列）貼上，或貼上 JSON 備份</span><textarea id="imTxt" placeholder="期別&#9;成員&#9;ヨリ(大頭)&#9;チュウ(半身)&#9;ヒキ(全身)"></textarea></label>
+ <label class="fld"><span>新系列名稱（貼試算表時使用）</span><input id="imName" placeholder="例如 2026 July"></label>
+ <p class="note" id="imNote"></p>
+ <div class="dfoot"><span></span><span class="row"><button class="btn" type="button" id="dClose">關閉</button><button class="btn pri" type="button" id="imGo">匯入</button></span></div>
+</div></dialog>
+<dialog id="vDlg"><div class="dl">
+ <h2 class="ja" id="vT"></h2>
+ <img id="vImg" alt="">
+ <div class="drop" id="vDrop"><div class="dropin" id="vPaste" contenteditable="true" inputmode="none" aria-label="在這裡貼上圖片"></div><div class="hint"><b id="vHint">貼上圖片</b><span id="vSub"></span></div></div>
+ <p class="note" id="vN"></p>
+ <div class="dfoot"><button class="btn danger" type="button" id="vDel">移除照片</button><span class="row"><button class="btn" type="button" id="vRep">從裝置選擇</button><button class="btn pri" type="button" id="vClose" autofocus>關閉</button></span></div>
+</div></dialog>
+<dialog id="authDlg"><form class="dl" id="authForm" method="dialog">
+ <h2>登入乃木坂46 收藏冊</h2>
+ <p class="note" style="margin:0 0 14px">登入你的個人 Supabase 帳號以同步收藏與私有照片。</p>
+ <label class="fld"><span>Email</span><input id="authEmail" type="email" required autocomplete="email" placeholder="輸入 Email"></label>
+ <label class="fld"><span>密碼</span><input id="authPass" type="password" required autocomplete="current-password" placeholder="輸入密碼"></label>
+ <p class="note" id="authErr" style="color:#c3134f"></p>
+ <div class="dfoot"><span></span><button class="btn pri" type="submit" id="authGo">登入</button></div>
+</form></dialog>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<div id="toast" role="status"><span id="tMsg"></span><button type="button" id="tUndo">復原</button></div>
+
+<script>
+{
+const POSES=[{k:'ヨリ',t:'大頭'},{k:'チュウ',t:'半身'},{k:'ヒキ',t:'全身'},{k:'座りヨリ',t:'坐姿大頭'},{k:'座りヒキ',t:'坐姿全身'}];
+const HUE={3:288,4:302,5:272,6:318,7:330};
+const LK='nogi-binder-v1',UK='nogi-binder-ui';
+const DEF_MEMBERS=[['伊藤 理々杏',3],['岩本 蓮加',3],['遠藤 さくら',4],['賀喜 遥香',4],['金川 紗耶',4],['黑見 明香',4],['柴田 柚菜',4],['田村 真佑',4],['筒井 あやめ',4],['林 瑠奈',4],['弓木 奈於',4],['五百城 茉央',5],['池田 瑛紗',5],['一ノ瀬 美空',5],['井上 和',5],['岡本 姫奈',5],['小川 彩',5],['奥田 いろは',5],['川﨑 桜',5],['菅原 咲月',5],['冨里 奈央',5],['中西 アルノ',5],['愛宕 心響',6],['海邉 朱莉',6],['大越 ひなの',6],['小津 玲奈',6],['川端 晃菜',6],['鈴木 佑捺',6],['瀬戸口 心月',6],['長嶋 凛桜',6],['増田 三莉音',6],['森平 麗心',6],['矢田 萌華',6]].map(([n,g])=>({n,g,grad:false}));
+const $=id=>document.getElementById(id);
+const FINE=!!(window.matchMedia&&matchMedia('(pointer:fine)').matches),MOD=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent)?'⌘V':'Ctrl+V';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=n=>String(n).replace(/[\s　]/g,'');
+const blank=()=>({v:1,members:DEF_MEMBERS.map(m=>({...m})),fav:[],series:[],updated:0});
+const valid=d=>d&&typeof d==='object'&&Array.isArray(d.members)&&Array.isArray(d.series);
+
+let S=blank(),loaded=false;
+// Authenticated cloud data is loaded after Supabase sign-in
+let U={view:'binder',sid:null,q:'',gen:'all',mode:'all',sort:'gen',ts:'all'};
+try{Object.assign(U,JSON.parse(localStorage.getItem(UK))||{})}catch(e){}
+const saveUI=()=>{try{localStorage.setItem(UK,JSON.stringify(U))}catch(e){}};
+
+// ---------- derived ----------
+const mem=n=>S.members.find(m=>m.n===n)||{n,g:0,grad:false};
+const ser=()=>S.series.find(s=>s.id===U.sid)||S.series[S.series.length-1];
+// year: explicit s.yr, else a 4-digit year in the name, else the year of the series before it in the list
+const nameYr=n=>{const m=String(n).match(/(?:^|\D)(20\d\d)(?!\d)/);return m?+m[1]:null};
+const yrOf=s=>{const i=S.series.indexOf(s);for(let j=i;j>=0;j--){const x=S.series[j],y=x.yr||nameYr(x.name);if(y)return y}
+ for(const x of S.series.slice(i+1)){const y=x.yr||nameYr(x.name);if(y)return y}return null};
+const cnt=(s,n)=>{const a=s.c[n]||[];return Array.from({length:s.poses},(_,i)=>a[i]||0)};
+const comp=(s,n)=>{const a=cnt(s,n);return a[0]>0&&a[1]>0&&a[2]>0};
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const order=names=>{const idx=new Map(S.members.map((m,i)=>[m.n,i]));return [...names].sort((a,b)=>(idx.get(a)??1e4)-(idx.get(b)??1e4))};
+const isFav=n=>S.fav.includes(n);
+function stats(list){let tot=0,dup=0,cp=0,kinds=0,slots=0;
+ for(const s of list)for(const n of s.roster){const a=cnt(s,n);tot+=sum(a);dup+=sum(a.map(x=>Math.max(0,x-1)));kinds+=a.filter(x=>x>0).length;slots+=s.poses;if(comp(s,n))cp++}
+ return {tot,dup,cp,kinds,slots}}
+
+// ---------- persistence (Supabase) ----------
+const SUPABASE_URL='https://xqsfrusqvzeazrwtpdar.supabase.co';
+const SUPABASE_KEY='sb_publishable_QzhjYDk0SkPKjcb98BId8A_yWi-gUkX';
+const BUCKET='nogizaka-photos',APP_KEY='nogizaka-binder';
+const sb=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+
+const signedUrls=new Map();
+const photoUrl=id=>signedUrls.get(id)||'';
+let currentUser=null,assets=null;const busy=new Set();
+let dbOK=false,dirty=false,writing=false,sT=0,remoteSeen=false,signTimer=0;
+const setStatus=(t,cls)=>{const el=$('status');el.className='status '+(cls||'');el.innerHTML='<i></i>'+esc(t)};
+
+async function hashId(blob){
+ try{
+  if(crypto&&crypto.subtle){
+   const buf=await blob.arrayBuffer();
+   const dig=await crypto.subtle.digest('SHA-256',buf);
+   return [...new Uint8Array(dig)].slice(0,16).map(b=>b.toString(16).padStart(2,'0')).join('');
+  }
+ }catch(e){}
+ return Date.now().toString(16)+Math.random().toString(16).slice(2,14);
+}
+
+function collectPhotoIds(){
+ const ids=new Set();
+ for(const s of S.series){
+  if(!s.img)continue;
+  for(const arr of Object.values(s.img))for(const id of arr)if(id)ids.add(id);
+ }
+ return [...ids];
+}
+
+async function refreshSignedUrls(force){
+ if(!sb||!currentUser)return;
+ const ids=collectPhotoIds().filter(id=>force||!signedUrls.has(id));
+ if(!ids.length)return;
+ const prefix=currentUser.id+'/';
+ const paths=ids.map(id=>prefix+id+'.jpg');
+ const {data,error}=await sb.storage.from(BUCKET).createSignedUrls(paths,3600);
+ if(error||!data)return;
+ let changed=false;
+ data.forEach((item,idx)=>{
+  if(item&&item.signedUrl){signedUrls.set(ids[idx],item.signedUrl);changed=true}
+ });
+ if(changed)render();
+}
+
+function persist(){
+ S.updated=Date.now();
+ try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}
+ if(!dbOK||!currentUser){setStatus('尚未登入雲端（暫存瀏覽器）','warn');return}
+ dirty=true;setStatus('同步中…','busy');clearTimeout(sT);sT=setTimeout(flush,700);
+}
+
+async function flush(){
+ if(!sb||!currentUser||!dirty)return;
+ if(writing){sT=setTimeout(flush,400);return}
+ writing=true;dirty=false;
+ try{
+  const {error}=await sb.from('app_documents').upsert(
+   {user_id:currentUser.id,app_key:APP_KEY,data:JSON.parse(JSON.stringify(S))},
+   {onConflict:'user_id,app_key'}
+  );
+  if(error)throw error;
+  if(!dirty)setStatus('已同步到 Supabase');
+ }catch(e){
+  setStatus('雲端儲存失敗，已暫存瀏覽器','warn');
+  console.error('Supabase save error:',e);
+ }
+ writing=false;
+ if(dirty)flush();
+}
+
+async function pullRemote(silent){
+ if(!sb||!currentUser)return;
+ if(!silent)setStatus('讀取雲端資料…','busy');
+ const {data:row,error}=await sb.from('app_documents').select('data').eq('user_id',currentUser.id).eq('app_key',APP_KEY).maybeSingle();
+ if(error){setStatus('雲端讀取失敗：'+error.message,'warn');return}
+ remoteSeen=true;dbOK=true;
+ if(row&&valid(row.data)){
+  if((row.data.updated||0)!==(S.updated||0)||!S.series.length){
+   S=JSON.parse(JSON.stringify(row.data));
+   try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}
+   render();
+  }
+ }
+ await refreshSignedUrls(false);
+ setStatus('已同步到 Supabase');
+}
+
+function makeAssets(uid){
+ return {
+  async upload(blob){
+   const id=await hashId(blob);
+   const p=uid+'/'+id+'.jpg';
+   const {error}=await sb.storage.from(BUCKET).upload(p,blob,{contentType:blob.type||'image/jpeg',upsert:true});
+   if(error)throw error;
+   const {data:s}=await sb.storage.from(BUCKET).createSignedUrl(p,3600);
+   if(s&&s.signedUrl)signedUrls.set(id,s.signedUrl);
+   return {id};
+  }
+ };
+}
+
+function showAuth(msg){
+ $('authErr').textContent=msg||'';
+ $('authPass').value='';
+ if(!$('authDlg').open)$('authDlg').showModal();
+}
+
+async function onSignedIn(user){
+ currentUser=user;
+ $('authBtn').hidden=false;
+ if($('authDlg').open)$('authDlg').close();
+ assets=makeAssets(user.id);
+ await pullRemote(false);
+ clearInterval(signTimer);
+ signTimer=setInterval(()=>refreshSignedUrls(true),45*60*1000);
+}
+
+function onSignedOut(){
+ currentUser=null;dbOK=false;assets=null;remoteSeen=false;
+ signedUrls.clear();clearInterval(signTimer);
+ $('authBtn').hidden=true;
+ S=blank();loaded=true;
+ setStatus('請先登入','warn');
+ render();
+ showAuth();
+}
+
+$('authForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!sb)return;
+ const btn=$('authGo');btn.disabled=true;btn.textContent='登入中…';$('authErr').textContent='';
+ const {error}=await sb.auth.signInWithPassword({email:$('authEmail').value.trim(),password:$('authPass').value});
+ btn.disabled=false;btn.textContent='登入';
+ if(error){$('authErr').textContent='登入失敗：'+error.message;return}
+});
+$('authDlg').addEventListener('cancel',e=>{if(!currentUser)e.preventDefault()});
+$('authBtn').addEventListener('click',async()=>{if(sb)await sb.auth.signOut()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&currentUser&&!dirty&&!writing)pullRemote(true)});
+
+async function connect(){
+ if(!sb){setStatus('無法載入 Supabase SDK','warn');return}
+ sb.auth.onAuthStateChange((_ev,session)=>{
+  if(session&&session.user){
+   if(!currentUser||currentUser.id!==session.user.id)onSignedIn(session.user);
+  }else{
+   onSignedOut();
+  }
+ });
+ const {data:{session}}=await sb.auth.getSession();
+ if(session&&session.user)await onSignedIn(session.user);
+ else onSignedOut();
+}
+
+// ---------- undo ----------
+const hist=[];let tT=0;
+function change(msg,fn){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();fn();persist();render();toast(msg)}
+function undo(){const p=hist.pop();if(!p)return;S=JSON.parse(p);persist();render();toast('已復原',true)}
+function toast(m,noUndo){$('tMsg').textContent=m;$('tUndo').hidden=!!noUndo||!hist.length;$('toast').classList.add('show');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('show'),3800)}
+
+// ---------- render ----------
+function render(){
+ const all=stats(S.series);
+ $('figs').innerHTML=[[all.tot,'總張數'],[S.series.length,'系列'],[all.cp,'コンプ組數'],[all.dup,'重複可交換','dup']].map(([v,l,c])=>`<div class="fig ${c||''}"><b>${v}</b><span>${l}</span></div>`).join('');
+ document.body.classList.toggle('pm',!!(assets&&U.photo&&U.view==='binder'));
+ for(const t of document.querySelectorAll('.tab'))t.setAttribute('aria-selected',t.dataset.v===U.view);
+ const m=$('main');
+ if(!S.series.length){m.innerHTML=`<div class="empty"><p>${loaded||remoteSeen?'還沒有任何系列。':'正在讀取你的收藏…'}</p><div class="row" style="justify-content:center"><button class="btn pri" type="button" data-a="newS">新增系列</button><button class="btn" type="button" data-a="data">從試算表匯入</button></div></div>`;return}
+ if(U.view==='matrix')m.innerHTML=matrix();else if(U.view==='trade')m.innerHTML=trade();else m.innerHTML=binder();
+}
+function binder(){const s=ser();U.sid=s.id;
+ const yrs=[...new Set(S.series.map(yrOf))].sort((a,b)=>(b||0)-(a||0));
+ if(U.yr==null||(U.yr!=='all'&&!yrs.map(String).includes(U.yr)))U.yr=String(yrOf(s));
+ const inYr=x=>U.yr==='all'||String(yrOf(x))===U.yr;
+ const yrBtns=yrs.length>1?`<div class="yrs" role="group" aria-label="年份">${yrs.map(y=>`<button type="button" data-a="yr" data-y="${y}" aria-pressed="${U.yr===String(y)}">${y||'未分類'}<small>${S.series.filter(x=>yrOf(x)===y).length}</small></button>`).join('')}<button type="button" data-a="yr" data-y="all" aria-pressed="${U.yr==='all'}">全部</button></div>`:'';
+ const strip=S.series.filter(inYr).map(x=>{const st=stats([x]);return `<button class="chip" type="button" data-a="pick" data-id="${esc(x.id)}" aria-pressed="${x.id===s.id}">${esc(x.name)}<small>${st.tot} 張</small></button>`}).join('')+`<button class="chip add" type="button" data-a="newS">＋ 新系列</button>`;
+ const si=S.series.indexOf(s);
+ const q=key(U.q).toLowerCase();
+ const show=n=>{const g=mem(n).g,a=cnt(s,n);
+  if(U.gen!=='all'&&String(g)!==U.gen)return false;
+  if(q&&!key(n).toLowerCase().includes(q))return false;
+  if(U.mode==='miss')return a.some(x=>x===0);
+  if(U.mode==='dup')return a.some(x=>x>1);
+  if(U.mode==='fav')return isFav(n);return true};
+ const names=order(s.roster).filter(show);
+ const gens=[...new Set(order(s.roster).map(n=>mem(n).g))];
+ const st=stats([s]);const priced=s.priced??Object.keys(s.p||{}).length>0;
+ const groups=gens.map(g=>{const list=names.filter(n=>mem(n).g===g);if(!list.length)return '';
+  const gs=stats([{...s,roster:s.roster.filter(n=>mem(n).g===g)}]);
+  return `<section class="gen"><h3>${g?g+'期生':'其他'}<span>${gs.tot} 張 · コンプ ${gs.cp}${gs.dup?' · 重複 '+gs.dup:''}</span></h3><div class="grid ${s.poses>3?'p5':''}">${list.map(n=>card(s,n,priced)).join('')}</div></section>`}).join('');
+ const genBtns=['all',...gens.map(String)].map(g=>`<button type="button" data-a="gen" data-g="${g}" aria-pressed="${U.gen===g}">${g==='all'?'全部':g==='0'?'其他':g+'期'}</button>`).join('');
+ const modes=[['all','全部'],['miss','有缺'],['dup','有重複'],['fav','推し']].map(([k,l])=>`<button type="button" data-a="mode" data-m="${k}" aria-pressed="${U.mode===k}">${l}</button>`).join('');
+ return `<div class="picker">${yrBtns}<div class="strip" id="strip">${strip}</div></div>
+ <div class="bar"><input class="search" id="q" type="search" placeholder="搜尋成員" value="${esc(U.q)}" aria-label="搜尋成員"><div class="seg" aria-label="期別">${genBtns}</div><div class="seg" aria-label="篩選">${modes}</div>${assets?`<button class="btn pmbtn" type="button" data-a="pm" aria-pressed="${!!U.photo}">照片模式</button>`:''}${assets&&U.photo?`<p class="pmnote">點口袋後貼上圖片（${FINE?MOD:'長按框框選「貼上」'}）或從裝置選擇${FINE?'，也可以把圖片檔直接拖到口袋上':''}。一次加入多張，會依序放進這位成員還沒有照片的口袋。再按一次「照片模式」結束。</p>`:''}</div>
+ <div class="shead"><h2 class="ja"><button class="step" type="button" data-a="step" data-d="-1" aria-label="上一個系列" title="上一個系列（←）" ${si<1?'disabled':''}>‹</button>${esc(s.name)}<button class="step" type="button" data-a="step" data-d="1" aria-label="下一個系列" title="下一個系列（→）" ${si>=S.series.length-1?'disabled':''}>›</button></h2><p><b>${st.tot}</b> 張 · 收齊 <b>${st.kinds}</b>/${st.slots} 種 · コンプ <b>${st.cp}</b>/${s.roster.length} 人 · 重複 <b>${st.dup}</b> 張 <button class="btn" type="button" data-a="editS" style="margin-left:8px;min-height:36px">系列設定</button></p></div>
+ ${groups||'<div class="empty"><p>沒有符合篩選的成員。</p></div>'}
+ <div class="legend"><span>點口袋 +1，左上角 − 減 1</span><span>粉紅數字＝持有張數（2 張以上可交換）</span><span>コンプ＝ヨリ・チュウ・ヒキ 三種到齊</span></div>`}
+function card(s,n,priced){const m=mem(n),a=cnt(s,n),hit=U.flash===n,pm=!!(assets&&U.photo),ims=(s.img&&s.img[n])||[];
+ const pk=a.map((c,i)=>{const im=ims[i],bz=busy.has(s.id+'|'+n+'|'+i);
+  const lab=pm?(im?`查看 ${esc(n)} ${POSES[i].k} 照片`:`為 ${esc(n)} ${POSES[i].k} 加入照片`):`${esc(n)} ${POSES[i].k} 目前 ${c} 張，加一`;
+  return `<div class="pk ${c?'on':''} ${im?'img':''} ${U.pop===n+'|'+i?'pop':''}" style="--h:${HUE[m.g]||290}"><button class="ph" type="button" data-a="inc" data-n="${esc(n)}" data-i="${i}" aria-label="${lab}">${im&&photoUrl(im)?`<img src="${esc(photoUrl(im))}" alt="" loading="lazy">`:im?'<svg aria-hidden="true"><use href="#p'+i+'"/></svg><span class="up">載入中…</span>':'<svg aria-hidden="true"><use href="#p'+i+'"/></svg>'}${bz?'<span class="up">上傳中…</span>':pm&&!im?'<span class="up">＋照片</span>':''}</button>${c?`<button class="minus" type="button" data-a="dec" data-n="${esc(n)}" data-i="${i}" aria-label="${esc(n)} ${POSES[i].k} 減一">−</button>`:''}${c?`<span class="cnt">${c}</span>`:''}<span class="pl">${POSES[i].k}</span></div>`}).join('');
+ const find=pm?`<a class="find" href="${esc('https://www.google.com/search?tbm=isch&q='+encodeURIComponent('乃木坂46 生写真 '+n+' '+s.name))}" target="_blank" rel="noopener">搜尋圖片</a>`:'';
+ const pr=priced?`<label class="price">價格<input inputmode="numeric" data-a="price" data-n="${esc(n)}" value="${esc(s.p?.[n]??'')}" aria-label="${esc(n)} 價格"></label>`:'';
+ return `<article class="card ${hit?'hit':''}"><div class="ch"><div class="nm ja">${esc(n)}${m.grad?'<small>已畢業</small>':''}</div>${comp(s,n)?'<span class="stamp">コンプ</span>':''}${find}<button class="star" type="button" data-a="fav" data-n="${esc(n)}" aria-pressed="${isFav(n)}" aria-label="推し">★</button></div><div class="pks" style="--n:${s.poses}">${pk}</div>${pr}</article>`}
+function matrix(){const sr=S.series;
+ const inAny=order(S.members.map(m=>m.n)).filter(n=>sr.some(s=>s.roster.includes(n)));
+ let rows=inAny.map(n=>({n,g:mem(n).g,t:sum(sr.map(s=>s.roster.includes(n)?sum(cnt(s,n)):0))}));
+ if(U.sort==='tot')rows.sort((a,b)=>b.t-a.t);
+ let lastG=null;
+ const body=rows.map(r=>{let gh='';if(U.sort==='gen'&&r.g!==lastG){lastG=r.g;gh=`<tr class="gh"><th colspan="${sr.length+2}">${r.g?r.g+'期生':'其他'}</th></tr>`}
+  return gh+`<tr><th class="mn"><div class="row" style="gap:2px;flex-wrap:nowrap"><button class="star" type="button" data-a="fav" data-n="${esc(r.n)}" aria-pressed="${isFav(r.n)}" aria-label="推し">★</button><span class="ja">${esc(r.n)}</span></div></th>${sr.map(s=>{if(!s.roster.includes(r.n))return '<td><button class="cell na" type="button" tabindex="-1" disabled>–</button></td>';const v=sum(cnt(s,r.n));return `<td><button class="cell ${comp(s,r.n)?'c':''}" type="button" style="--a:${Math.min(70,v*22)}" data-a="jump" data-id="${esc(s.id)}" data-n="${esc(r.n)}" title="${esc(s.name)}：${cnt(s,r.n).join(' / ')}">${v||''}</button></td>`}).join('')}<td class="tot">${r.t}</td></tr>`}).join('');
+ return `<div class="sortbar"><p class="note" style="margin:0">每格是該系列持有張數，粉紅框＝コンプ。點格子跳到那一頁。</p><div class="seg"><button type="button" data-a="sort" data-s="gen" aria-pressed="${U.sort==='gen'}">依期別</button><button type="button" data-a="sort" data-s="tot" aria-pressed="${U.sort==='tot'}">依張數</button></div></div>
+ <div class="scroll"><table><thead><tr><th class="mn">成員</th>${sr.map(s=>`<th>${esc(s.name)}</th>`).join('')}<th>合計</th></tr></thead><tbody>${body}</tbody></table></div>`}
+function tradeData(){const list=U.ts==='all'?S.series:S.series.filter(s=>s.id===U.ts);
+ const give=[],want=[];
+ for(const s of list){const g=[],w=[];
+  for(const n of order(s.roster)){const a=cnt(s,n);
+   a.forEach((c,i)=>{if(c>1)g.push({n,p:POSES[i].k,x:c-1,pr:s.p?.[n]})});
+   if(isFav(n)){const miss=a.map((c,i)=>c?null:POSES[i].k).filter(Boolean);if(miss.length)w.push({n,miss})}}
+  if(g.length)give.push({s,items:g});if(w.length)want.push({s,items:w})}
+ return {give,want}}
+function trade(){const {give,want}=tradeData();
+ const opts=`<option value="all">全部系列</option>`+S.series.map(s=>`<option value="${esc(s.id)}" ${U.ts===s.id?'selected':''}>${esc(s.name)}</option>`).join('');
+ const gHtml=give.length?give.map(({s,items})=>`<h4 class="ja">${esc(s.name)}</h4><ul>${items.map(i=>`<li><span class="ja">${esc(i.n)} ${esc(i.p)}</span><em>${i.pr?'價格 '+esc(i.pr)+' · ':''}<span class="tag">×${i.x}</span></em></li>`).join('')}</ul>`).join(''):'<p class="note">目前沒有重複的生寫真。</p>';
+ const wHtml=!S.fav.length?'<p class="note">在收藏冊或成員總覽點成員旁的 ★ 設為推し，這裡就會列出推し還缺的種類。</p>':want.length?want.map(({s,items})=>`<h4 class="ja">${esc(s.name)}</h4><ul>${items.map(i=>`<li><span class="ja">${esc(i.n)}</span><em class="ja">${i.miss.map(esc).join('・')}</em></li>`).join('')}</ul>`).join(''):'<p class="note">推し在這些系列都收齊了。</p>';
+ const ng=give.reduce((t,g)=>t+g.items.reduce((a,b)=>a+b.x,0),0),nw=want.reduce((t,w)=>t+w.items.reduce((a,b)=>a+b.miss.length,0),0);
+ return `<div class="sortbar"><label class="row">系列 <select id="ts" aria-label="系列">${opts}</select></label><p class="note" style="margin:0">兩邊都可以一鍵複製成文字，直接貼到交換社群。</p></div>
+ <div class="two"><section class="panel tl"><div class="ph2"><h2>放（重複）<span class="tag">${ng} 張</span></h2><button class="btn" type="button" data-a="copyGive">複製</button></div>${gHtml}</section>
+ <section class="panel tl"><div class="ph2"><h2>求（推し缺的）<span class="tag">${nw} 種</span></h2><button class="btn" type="button" data-a="copyWant">複製</button></div>${wHtml}</section></div>`}
+
+// ---------- actions ----------
+async function copy(text,btn){try{await navigator.clipboard.writeText(text);const o=btn.textContent;btn.textContent='已複製';setTimeout(()=>btn.textContent=o,1500)}catch(e){toast('瀏覽器不允許複製，請改用手動選取',true)}}
+function giveText(){return tradeData().give.map(({s,items})=>`【放】${s.name}\n`+items.map(i=>`${i.n} ${i.p}${i.x>1?' ×'+i.x:''}${i.pr?'（'+i.pr+'）':''}`).join('\n')).join('\n\n')}
+function wantText(){return tradeData().want.map(({s,items})=>`【求】${s.name}\n`+items.map(i=>`${i.n} ${i.miss.join('・')}`).join('\n')).join('\n\n')}
+function tsv(s){const h=['期別','成員',...POSES.slice(0,s.poses).map(p=>p.k+'('+p.t+')')];const pr=s.priced??Object.keys(s.p||{}).length>0;if(pr)h.push('價格');
+ return [h,...order(s.roster).map(n=>{const r=[mem(n).g||'',n,...cnt(s,n).map(x=>x||'')];if(pr)r.push(s.p?.[n]??'');return r})].map(r=>r.join('\t')).join('\n')}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT')return;const a=b.dataset.a,n=b.dataset.n;
+ if(a==='pm'){U.photo=!U.photo;saveUI();render();return}
+ if(a==='inc'&&assets&&U.photo){const s=ser(),i=+b.dataset.i;if(busy.has(s.id+'|'+n+'|'+i))return;openV(s,n,i);return}
+ if(a==='inc'||a==='dec'){const s=ser(),i=+b.dataset.i,d=a==='inc'?1:-1;
+  change(`${n} ${POSES[i].k} ${d>0?'+1':'−1'}`,()=>{const arr=cnt(s,n);arr[i]=Math.max(0,arr[i]+d);if(sum(arr))s.c[n]=arr;else delete s.c[n]});
+  U.pop=d>0?n+'|'+i:null;render();U.pop=null;
+  if(e.detail===0){const f=document.querySelector(`[data-a="inc"][data-n="${CSS.escape(n)}"][data-i="${i}"]`);if(f)f.focus()}return}
+ if(a==='fav'){change(isFav(n)?`${n} 取消推し`:`${n} 設為推し`,()=>{S.fav=isFav(n)?S.fav.filter(x=>x!==n):[...S.fav,n]});return}
+ if(a==='pick'){U.sid=b.dataset.id;saveUI();render();return}
+ if(a==='yr'){U.yr=b.dataset.y;if(U.yr!=='all'&&String(yrOf(ser()))!==U.yr){const l=S.series.filter(x=>String(yrOf(x))===U.yr).pop();if(l)U.sid=l.id}saveUI();render();return}
+ if(a==='step'){stepS(+b.dataset.d);return}
+ if(a==='gen'){U.gen=b.dataset.g;saveUI();render();return}
+ if(a==='mode'){U.mode=b.dataset.m;saveUI();render();return}
+ if(a==='sort'){U.sort=b.dataset.s;saveUI();render();return}
+ if(a==='jump'){U.view='binder';U.sid=b.dataset.id;U.yr=null;U.q='';U.gen='all';U.mode='all';U.flash=n;saveUI();render();U.flash=null;
+  const el=document.querySelector(`.card.hit`);if(el)el.scrollIntoView({block:'center'});return}
+ if(a==='newS')return openS(null);
+ if(a==='editS')return openS(ser());
+ if(a==='data')return openD();
+ if(a==='copyGive')return copy(giveText()||'（沒有重複）',b);
+ if(a==='copyWant')return copy(wantText()||'（沒有缺的）',b);
+});
+$('tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)return;U.view=t.dataset.v;saveUI();render()});
+document.addEventListener('input',e=>{if(e.target.id==='q'){U.q=e.target.value;saveUI();const pos=e.target.selectionStart;render();const q=$('q');if(q){q.focus();q.setSelectionRange(pos,pos)}}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='ts'){U.ts=t.value;saveUI();render()}
+ if(t.dataset.a==='price'){const s=ser(),n=t.dataset.n,v=t.value.trim();change(`${n} 價格已更新`,()=>{s.p=s.p||{};if(v)s.p[n]=isNaN(+v)?v:+v;else delete s.p[n]})}});
+function stepS(d){const i=S.series.indexOf(ser()),x=S.series[i+d];if(!x)return;const had=document.activeElement&&document.activeElement.classList.contains('step');
+ U.sid=x.id;if(U.yr!=='all')U.yr=String(yrOf(x));saveUI();render();
+ if(had){const f=document.querySelector('.step[data-d="'+d+'"]:not(:disabled)')||document.querySelector('.step:not(:disabled)');if(f)f.focus()}}
+document.addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&U.view==='binder'&&!document.querySelector('dialog[open]')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!document.activeElement.isContentEditable){e.preventDefault();stepS(e.key==='ArrowLeft'?-1:1)}});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();undo()}});
+$('tUndo').addEventListener('click',undo);
+$('dataBtn').addEventListener('click',()=>openD());
+
+// ---------- photos ----------
+let target=null,vCur=null;
+const imgFiles=list=>[...(list||[])].filter(f=>f&&/^image\//.test(f.type));
+function pickFor(t){target=t;$('file').value='';$('file').click()}
+async function shrink(f){let bmp=null;try{bmp=await createImageBitmap(f)}catch(e){return f}
+ const k=Math.min(1,1000/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+ c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+ return await new Promise(r=>c.toBlob(b=>r(b||f),'image/jpeg',.86))}
+function setImg(sid,n,i,id,msg){change(msg,()=>{const s=S.series.find(x=>x.id===sid);if(!s)return;s.img=s.img||{};
+ const arr=Array.from({length:s.poses},(_,k)=>(s.img[n]||[])[k]||null);arr[i]=id;if(arr.some(Boolean))s.img[n]=arr;else delete s.img[n]})}
+$('file').addEventListener('change',()=>{const t=target;target=null;if(t)uploadTo(t,$('file').files)});
+async function uploadTo(t,list){const files=imgFiles(list);if(!files.length||!assets)return;
+ const s0=S.series.find(x=>x.id===t.sid);if(!s0)return;const have=(s0.img&&s0.img[t.n])||[];
+ const slots=[t.i];for(let k=t.i+1;k<s0.poses&&slots.length<files.length;k++)if(!have[k])slots.push(k);
+ for(let j=0;j<slots.length;j++){const i=slots[j],bk=t.sid+'|'+t.n+'|'+i;busy.add(bk);render();
+  try{const blob=await shrink(files[j]);const r=await assets.upload(blob);setImg(t.sid,t.n,i,r.id,`${t.n} ${POSES[i].k} 照片已加入`)}
+  catch(e){toast('照片上傳失敗'+(e&&e.message?'：'+e.message:'')+'，請換一張 JPG 或 PNG 試試',true)}
+  busy.delete(bk);render()}
+ if(files.length>slots.length)toast(`這位成員沒有更多空口袋，多出的 ${files.length-slots.length} 張沒有加入`,true)}
+function openV(s,n,i){vCur={sid:s.id,n,i};const id=((s.img&&s.img[n])||[])[i];
+ $('vT').textContent=`${n}　${POSES[i].k}（${POSES[i].t}）`;
+ const u=id?photoUrl(id):'';$('vImg').hidden=!u;if(u)$('vImg').src=u;else $('vImg').removeAttribute('src');
+ $('vDrop').classList.toggle('small',!!id);$('vPaste').innerHTML='';
+ $('vHint').textContent=(FINE?`按 ${MOD} `:'長按這個框選「貼上」，')+(id?'貼上新圖片即可更換':'貼上圖片');
+ $('vSub').textContent=id?'':'先在推特或網頁的圖片上選「複製圖片」，再回來這裡貼上'+(FINE?'；也可以把圖片檔拖進來。':'。');
+ $('vN').textContent=`${s.name} · 持有 ${cnt(s,n)[i]} 張`;$('vRep').textContent=id?'從裝置更換':'從裝置選擇';
+ $('vDel').hidden=!id;$('vDel').textContent='移除照片';$('vDel').dataset.armed='';$('vDlg').showModal();if(FINE)$('vPaste').focus()}
+function fromV(list){const v=vCur,files=imgFiles(list);if(!v)return;
+ if(!files.length){toast('沒有讀到圖片。請在圖片上按右鍵（手機長按）選「複製圖片」再貼上',true);return}
+ $('vDlg').close();uploadTo(v,files)}
+document.addEventListener('paste',e=>{if(!$('vDlg').open)return;e.preventDefault();const cd=e.clipboardData;if(!cd)return;
+ let fs=imgFiles(cd.files);if(!fs.length)fs=[...(cd.items||[])].filter(it=>it.kind==='file').map(it=>it.getAsFile());fromV(fs)});
+$('vPaste').addEventListener('input',()=>{$('vPaste').innerHTML=''});
+$('vDrop').addEventListener('dragover',e=>{e.preventDefault();$('vDrop').classList.add('over')});
+$('vDrop').addEventListener('dragleave',()=>$('vDrop').classList.remove('over'));
+$('vDrop').addEventListener('drop',e=>{e.preventDefault();$('vDrop').classList.remove('over');fromV(e.dataTransfer&&e.dataTransfer.files)});
+const overPh=e=>assets&&U.photo&&U.view==='binder'&&e.target.closest?e.target.closest('.ph'):null;
+document.addEventListener('dragover',e=>{const ph=overPh(e);if(ph){e.preventDefault();ph.parentNode.classList.add('over')}else if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});
+document.addEventListener('dragleave',e=>{const ph=overPh(e);if(ph)ph.parentNode.classList.remove('over')});
+document.addEventListener('drop',e=>{if($('vDlg').open)return;const ph=overPh(e);if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault();if(!ph)return;
+ e.preventDefault();ph.parentNode.classList.remove('over');const files=imgFiles(e.dataTransfer&&e.dataTransfer.files);
+ if(!files.length){toast('從網頁直接拖曳的圖片放不進來，請改用「複製圖片」後點口袋貼上',true);return}
+ uploadTo({sid:ser().id,n:ph.dataset.n,i:+ph.dataset.i},files)});
+$('vClose').addEventListener('click',()=>$('vDlg').close());
+$('vRep').addEventListener('click',()=>{const v=vCur;$('vDlg').close();if(v)pickFor(v)});
+$('vDel').addEventListener('click',()=>{const b=$('vDel');if(!b.dataset.armed){b.dataset.armed='1';b.textContent='再按一次確定移除';return}
+ const v=vCur;$('vDlg').close();setImg(v.sid,v.n,v.i,null,`已移除 ${v.n} ${POSES[v.i].k} 的照片`)});
+
+// ---------- series dialog ----------
+let editing=null,rosterSel=new Set(),pendingMembers=[];
+function drawRoster(){const all=[...S.members,...pendingMembers];const gens=[...new Set(all.map(m=>m.g))].sort();
+ $('sRoster').innerHTML=gens.map(g=>`<h5>${g?g+'期生':'其他'}</h5>`+all.filter(m=>m.g===g).map(m=>`<label class="chk"><input type="checkbox" data-r="${esc(m.n)}" ${rosterSel.has(m.n)?'checked':''}><span class="ja">${esc(m.n)}</span>${m.grad?'<span class="g">畢業</span>':''}</label>`).join('')).join('')}
+function openS(s){editing=s;pendingMembers=[];
+ $('sTitle').textContent=s?'系列設定':'新系列';$('sName').value=s?s.name:'';$('sYr').value=s&&s.yr?s.yr:'';$('sYr').placeholder=s?String(yrOf(s)||''):String(new Date().getFullYear());
+ $(s&&s.poses>3?'sp5':'sp3').checked=true;$('sPriced').checked=s?(s.priced??Object.keys(s.p||{}).length>0):false;
+ rosterSel=new Set(s?s.roster:(ser()?ser().roster.filter(n=>!mem(n).grad):S.members.filter(m=>!m.grad).map(m=>m.n)));
+ $('sDel').hidden=!s;$('sDel').textContent='刪除系列';$('sDel').dataset.armed='';drawRoster();$('sDlg').showModal()}
+$('sRoster').addEventListener('change',e=>{const n=e.target.dataset.r;if(n==null)return;e.target.checked?rosterSel.add(n):rosterSel.delete(n)});
+$('nmAdd').addEventListener('click',()=>{const n=$('nmNew').value.trim();if(!n)return;
+ if(![...S.members,...pendingMembers].some(m=>key(m.n)===key(n)))pendingMembers.push({n,g:+$('nmGen').value,grad:false});
+ const m=[...S.members,...pendingMembers].find(m=>key(m.n)===key(n));rosterSel.add(m.n);$('nmNew').value='';drawRoster()});
+$('sCancel').addEventListener('click',()=>$('sDlg').close());
+$('sDel').addEventListener('click',()=>{const b=$('sDel');if(!b.dataset.armed){b.dataset.armed='1';b.textContent='再按一次確定刪除';return}
+ const s=editing;$('sDlg').close();change(`已刪除「${s.name}」`,()=>{S.series=S.series.filter(x=>x.id!==s.id)});U.sid=null;render()});
+$('sForm').addEventListener('submit',e=>{e.preventDefault();const name=$('sName').value.trim();if(!name)return;
+ const poses=$('sp5').checked?5:3,priced=$('sPriced').checked,roster=[...rosterSel];const s=editing;const yv=+$('sYr').value,yr=yv>=2011&&yv<=2099?yv:(!s&&!nameYr(name)?new Date().getFullYear():null);
+ change(s?`已更新「${name}」`:`已新增「${name}」`,()=>{for(const m of pendingMembers)if(!S.members.some(x=>x.n===m.n))S.members.push(m);
+  S.members.sort((a,b)=>(a.g||99)-(b.g||99));
+  if(s){Object.assign(s,{name,poses,priced,roster});if(yr)s.yr=yr;else delete s.yr;for(const n of Object.keys(s.c))if(!roster.includes(n))delete s.c[n];for(const n in s.c)s.c[n]=s.c[n].slice(0,poses);for(const n in (s.img||{}))s.img[n]=s.img[n].slice(0,poses)}
+  else{const id='s'+Date.now().toString(36);S.series.push({id,name,poses,priced,roster,c:{},p:{},...(yr?{yr}:{})});U.sid=id}});U.yr=null;
+ $('sDlg').close();U.view='binder';saveUI();render()});
+
+// ---------- data dialog ----------
+function openD(){$('cpNote').textContent=S.series.length?`目前系列：${ser().name}`:'';$('imNote').textContent='';$('imTxt').value='';$('imName').value='';$('dDlg').showModal()}
+$('dClose').addEventListener('click',()=>$('dDlg').close());
+$('cpTsv').addEventListener('click',e=>{if(S.series.length)copy(tsv(ser()),e.currentTarget)});
+$('cpJson').addEventListener('click',e=>copy(JSON.stringify(S),e.currentTarget));
+$('imGo').addEventListener('click',()=>{const txt=$('imTxt').value.trim(),note=$('imNote');if(!txt){note.textContent='請先貼上內容。';return}
+ if(txt[0]==='{'){let d;try{d=JSON.parse(txt)}catch(e){note.textContent='JSON 格式不正確。';return}
+  if(!valid(d)){note.textContent='這不是收藏冊的備份。';return}
+  change('已從備份還原',()=>{S=d;S.fav=S.fav||[]});$('dDlg').close();return}
+ const rows=txt.split(/\r?\n/).map(r=>r.split('\t'));const head=rows[0].map(h=>h.trim());
+ const col=k=>head.findIndex(h=>h.replace(/\(.*\)|（.*）/,'')===k);
+ const pc=POSES.map(p=>col(p.k)).map((c,i)=>c<0&&i>2?head.findIndex(h=>h.startsWith(POSES[i].k)):c);
+ if(pc[0]<0||pc[1]<0||pc[2]<0){note.textContent='找不到 ヨリ／チュウ／ヒキ 欄位，請連同標題列一起複製。';return}
+ const nc=Math.max(0,head.findIndex(h=>h==='成員'))||1,poses=pc[3]>=0||pc[4]>=0?5:3;
+ const last=Math.max(...pc.slice(0,poses));const prc=head.findIndex((h,i)=>i>last&&rows.slice(1).some(r=>/^\d+$/.test((r[i]||'').trim())));
+ const name=$('imName').value.trim()||'匯入 '+new Date().toLocaleDateString();
+ const s={id:'s'+Date.now().toString(36),name,poses,priced:prc>=0,roster:[],c:{},p:{}};const add=[];
+ for(const r of rows.slice(1)){const raw=(r[nc]||'').trim();if(!raw)continue;
+  let m=S.members.find(x=>key(x.n)===key(raw))||add.find(x=>key(x.n)===key(raw));
+  if(!m){m={n:raw,g:+(r[0]||'').trim()||0,grad:false};add.push(m)}
+  s.roster.push(m.n);const a=pc.slice(0,poses).map(c=>c<0?0:parseInt(r[c],10)||0);if(sum(a))s.c[m.n]=a;
+  if(prc>=0&&(r[prc]||'').trim())s.p[m.n]=+r[prc].trim()||r[prc].trim()}
+ if(!s.roster.length){note.textContent='沒有讀到任何成員列。';return}
+ change(`已匯入「${name}」${s.roster.length} 位成員`,()=>{S.members.push(...add);S.members.sort((a,b)=>(a.g||99)-(b.g||99));S.series.push(s)});
+ U.sid=s.id;U.view='binder';saveUI();$('dDlg').close();render()});
+
+render();
+setTimeout(connect,0);
+}
+</script>
+</body>
+</html>
